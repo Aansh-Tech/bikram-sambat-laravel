@@ -1,6 +1,7 @@
 # Bikram Sambat for Laravel
 
 [![Tests](https://github.com/Aansh-Tech/bikram-sambat-laravel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aansh-Tech/bikram-sambat-laravel/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/Aansh-Tech/bikram-sambat-laravel?sort=semver)](https://github.com/Aansh-Tech/bikram-sambat-laravel/releases)
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 
 A Laravel package for working with **Bikram Sambat (BS, नेपाली पात्रो)** and **Gregorian (AD)** dates side by side.
