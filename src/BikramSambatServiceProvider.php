@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aansh\BikramSambat;
 
 use Aansh\BikramSambat\Console\ConvertCommand;
+use Aansh\BikramSambat\Console\MonthCommand;
 use Aansh\BikramSambat\Console\RangeCommand;
 use Aansh\BikramSambat\Console\TodayCommand;
 use Illuminate\Support\Facades\Blade;
@@ -33,6 +34,7 @@ final class BikramSambatServiceProvider extends ServiceProvider
                 ConvertCommand::class,
                 TodayCommand::class,
                 RangeCommand::class,
+                MonthCommand::class,
             ]);
         }
     }

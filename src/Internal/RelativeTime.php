@@ -26,6 +26,25 @@ final class RelativeTime
         'year' => 'वर्ष',
     ];
 
+    /**
+     * Format a signed day difference: negative means the date is in the past
+     * relative to the comparison date, positive means it is in the future.
+     */
+    public static function days(int $days, string $locale): string
+    {
+        if ($days === 0) {
+            return $locale === 'ne' ? 'भर्खरै' : 'just now';
+        }
+
+        $count = abs($days);
+
+        if ($locale === 'ne') {
+            return Numerals::toNepali($count).' दिन '.($days < 0 ? 'अघि' : 'पछि');
+        }
+
+        return $count.' '.($count === 1 ? 'day' : 'days').' '.($days < 0 ? 'ago' : 'from now');
+    }
+
     public static function toNepali(string $phrase): string
     {
         $trimmed = trim($phrase);

@@ -6,6 +6,7 @@ namespace Aansh\BikramSambat\Tests\Feature;
 
 use Aansh\BikramSambat\BikramSambat;
 use Aansh\BikramSambat\BikramSambatServiceProvider;
+use Aansh\BikramSambat\BsMonth;
 use Aansh\BikramSambat\Facades\BikramSambat as BikramSambatFacade;
 use Aansh\BikramSambat\Tests\TestCase;
 use Illuminate\Support\ServiceProvider;
@@ -17,6 +18,8 @@ final class ServiceProviderTest extends TestCase
         $this->assertSame('Y-m-d', config('bikram-sambat.format'));
         $this->assertSame('en', config('bikram-sambat.locale'));
         $this->assertNull(config('bikram-sambat.timezone'));
+        $this->assertSame(0, config('bikram-sambat.week_start'));
+        $this->assertSame([6], config('bikram-sambat.weekend_days'));
     }
 
     public function test_configuration_file_is_publishable(): void
@@ -50,6 +53,8 @@ final class ServiceProviderTest extends TestCase
         $this->assertSame('Monday, 10 Baisakh 2053', BikramSambatFacade::fromAd('1996-04-22')->toBs()->format('l, j F Y', 'en'));
         $this->assertSame(32, BikramSambatFacade::daysInBsMonth(2081, 2));
         $this->assertSame(366, BikramSambatFacade::daysInBsYear(2081));
+        $this->assertInstanceOf(BsMonth::class, BikramSambatFacade::month(2082, 1));
+        $this->assertSame('2082-01-01', (string) BikramSambatFacade::monthGrid(2082, 1)[0][1]);
         $this->assertTrue(BikramSambatFacade::isValidBs(2081, 2, 32));
         $this->assertFalse(BikramSambatFacade::isValidAd(2023, 2, 29));
         $this->assertSame('२०८०', BikramSambatFacade::nepaliDigits(2080));

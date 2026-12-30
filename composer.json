@@ -1,6 +1,6 @@
 {
     "name": "aansh/bikram-sambat-laravel",
-    "description": "Bikram Sambat (Nepali) date conversion for Laravel: immutable AD/BS date objects, fast table-driven conversion, localized formatting, validation, Blade directives, helpers and Artisan commands.",
+    "description": "Bikram Sambat (Nepali) date toolkit for Laravel: immutable AD/BS date objects, fast table-driven conversion, localized formatting, validation rules, Eloquent casts and scopes, fiscal-year helpers, calendar grids, Blade directives, helpers and Artisan commands.",
     "type": "library",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/Aansh-Tech/bikram-sambat-laravel",
@@ -8,9 +8,12 @@
         "bikram-sambat",
         "nepali-date",
         "nepali-patro",
+        "nepali-calendar",
         "bs-to-ad",
         "ad-to-bs",
         "date-converter",
+        "laravel-validation",
+        "eloquent-casts",
         "laravel",
         "nepal"
     ],
@@ -18,6 +21,7 @@
         "php": "^8.3",
         "illuminate/console": "^12.0|^13.0",
         "illuminate/contracts": "^12.0|^13.0",
+        "illuminate/database": "^12.0|^13.0",
         "illuminate/support": "^12.0|^13.0",
         "illuminate/view": "^12.0|^13.0",
         "nesbot/carbon": "^3.0"

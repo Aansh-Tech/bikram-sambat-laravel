@@ -6,6 +6,7 @@ namespace Aansh\BikramSambat\Facades;
 
 use Aansh\BikramSambat\AdDate;
 use Aansh\BikramSambat\BsDate;
+use Aansh\BikramSambat\BsMonth;
 use Illuminate\Support\Facades\Facade;
 
 /**
@@ -16,6 +17,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static BsDate todayBs(?string $timezone = null)
  * @method static int daysInBsMonth(int $year, int $month)
  * @method static int daysInBsYear(int $year)
+ * @method static BsMonth month(int $year, int $month, ?int $weekStartsOn = null, bool $fillAdjacent = false)
+ * @method static list<list<BsDate|null>> monthGrid(int $year, int $month, ?int $weekStartsOn = null, bool $fillAdjacent = false)
  * @method static bool isValidBs(int $year, int $month, int $day)
  * @method static bool isValidAd(int $year, int $month, int $day)
  * @method static string relativeToNepali(string $phrase)

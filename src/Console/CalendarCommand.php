@@ -20,6 +20,44 @@ abstract class CalendarCommand extends Command
         return $value;
     }
 
+    protected function integerArgument(mixed $value, string $name): int
+    {
+        $parsed = filter_var($value, FILTER_VALIDATE_INT);
+
+        if (! is_int($parsed)) {
+            throw new InvalidArgumentException("The {$name} argument must be an integer.");
+        }
+
+        return $parsed;
+    }
+
+    protected function weekStartOption(mixed $value): ?int
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (! is_string($value)) {
+            throw new InvalidArgumentException(
+                'The --week-start option must be an integer between 0 (Sunday) and 6 (Saturday).',
+            );
+        }
+
+        if (trim($value) === '') {
+            return null;
+        }
+
+        $parsed = filter_var(trim($value), FILTER_VALIDATE_INT);
+
+        if (! is_int($parsed) || $parsed < 0 || $parsed > 6) {
+            throw new InvalidArgumentException(
+                'The --week-start option must be an integer between 0 (Sunday) and 6 (Saturday).',
+            );
+        }
+
+        return $parsed;
+    }
+
     protected function stringOption(mixed $value, string $name, string $default): string
     {
         if ($value === null) {

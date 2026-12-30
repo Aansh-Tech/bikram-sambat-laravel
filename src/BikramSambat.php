@@ -131,6 +131,32 @@ final class BikramSambat
         return Calendar::bsYearLength($year);
     }
 
+    /**
+     * Build a Bikram Sambat month laid out as calendar weeks.
+     */
+    public function month(
+        int $year,
+        int $month,
+        ?int $weekStartsOn = null,
+        bool $fillAdjacent = false,
+    ): BsMonth {
+        return BsMonth::make($year, $month, $weekStartsOn, $fillAdjacent);
+    }
+
+    /**
+     * Calendar rows for a Bikram Sambat month, each containing seven cells.
+     *
+     * @return list<list<BsDate|null>>
+     */
+    public function monthGrid(
+        int $year,
+        int $month,
+        ?int $weekStartsOn = null,
+        bool $fillAdjacent = false,
+    ): array {
+        return $this->month($year, $month, $weekStartsOn, $fillAdjacent)->weeks();
+    }
+
     public function isValidBs(int $year, int $month, int $day): bool
     {
         try {

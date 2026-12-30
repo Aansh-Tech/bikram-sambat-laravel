@@ -13,6 +13,10 @@ use Aansh\BikramSambat\Internal\Defaults;
 use Aansh\BikramSambat\Internal\Gregorian;
 use Aansh\BikramSambat\Internal\LocaleData;
 use Aansh\BikramSambat\Internal\Numerals;
+use Aansh\BikramSambat\Internal\RelativeTime;
+use Aansh\BikramSambat\Internal\Week;
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -32,6 +36,22 @@ final readonly class AdDate implements JsonSerializable, Stringable
         Calendar::assertValidAd($year, $month, $day);
     }
 
+    public static function fromString(string $value, string $format = 'Y-m-d'): self
+    {
+        [$year, $month, $day] = DateParser::parse($value, $format);
+
+        return new self($year, $month, $day);
+    }
+
+    public static function tryFromString(string $value, string $format = 'Y-m-d'): ?self
+    {
+        try {
+            return self::fromString($value, $format);
+        } catch (NepaliDateException) {
+            return null;
+        }
+    }
+
     public static function fromDateTime(DateTimeInterface $date): self
     {
         return new self(
@@ -39,6 +59,11 @@ final readonly class AdDate implements JsonSerializable, Stringable
             (int) $date->format('m'),
             (int) $date->format('d'),
         );
+    }
+
+    public static function fromCarbon(DateTimeInterface $date): self
+    {
+        return self::fromDateTime($date);
     }
 
     public static function fromTimestamp(int $timestamp, ?string $timezone = null): self
@@ -49,22 +74,21 @@ final readonly class AdDate implements JsonSerializable, Stringable
         return self::fromDateTime($date);
     }
 
-    public static function tryFromString(string $value, string $format = 'Y-m-d'): ?self
-    {
-        try {
-            [$year, $month, $day] = DateParser::parse($value, $format);
-
-            return new self($year, $month, $day);
-        } catch (NepaliDateException) {
-            return null;
-        }
-    }
-
     public function toBs(): BsDate
     {
         [$year, $month, $day] = Calendar::absoluteToBs($this->absoluteDay());
 
         return new BsDate($year, $month, $day);
+    }
+
+    public function toCarbon(?string $timezone = null): Carbon
+    {
+        return Carbon::instance($this->toDateTimeImmutable($timezone));
+    }
+
+    public function toCarbonImmutable(?string $timezone = null): CarbonImmutable
+    {
+        return CarbonImmutable::instance($this->toDateTimeImmutable($timezone));
     }
 
     public function format(?string $format = null, ?string $locale = null): string
@@ -93,6 +117,24 @@ final readonly class AdDate implements JsonSerializable, Stringable
     }
 
     /**
+     * Human-readable difference between this date and another calendar date.
+     *
+     * Dates are compared in whole days. A null comparison date means today in
+     * the configured timezone. Negative differences read "ago" / "अघि";
+     * positive differences read "from now" / "पछि".
+     */
+    public function diffForHumans(AdDate|BsDate|null $other = null, ?string $locale = null): string
+    {
+        $comparison = match (true) {
+            $other === null => (new BikramSambat)->today(),
+            $other instanceof BsDate => $other->toAd(),
+            default => $other,
+        };
+
+        return RelativeTime::days($this->diffInDays($comparison), LocaleData::normalizeLocale($locale));
+    }
+
+    /**
      * Sunday is 0 and Saturday is 6.
      */
     public function dayOfWeek(): int
@@ -116,6 +158,57 @@ final readonly class AdDate implements JsonSerializable, Stringable
     public function daysInYear(): int
     {
         return Gregorian::isLeapYear($this->year) ? 366 : 365;
+    }
+
+    /**
+     * First day of the week containing this date. Week start defaults to the
+     * configured week_start (Sunday unless changed).
+     */
+    public function startOfWeek(?int $weekStartsOn = null): self
+    {
+        $start = Week::resolveStart($weekStartsOn);
+        $offset = Week::offset($this->dayOfWeek(), $start);
+
+        return $this->subDays($offset);
+    }
+
+    /**
+     * Last day of the week containing this date.
+     */
+    public function endOfWeek(?int $weekStartsOn = null): self
+    {
+        $start = Week::resolveStart($weekStartsOn);
+        $offset = Week::offset($this->dayOfWeek(), $start);
+
+        return $this->addDays(6 - $offset);
+    }
+
+    /**
+     * @param  list<int>|null  $weekendDays  Weekday numbers (0 = Sunday); null uses configured weekend_days
+     */
+    public function isWeekend(?array $weekendDays = null): bool
+    {
+        return in_array($this->dayOfWeek(), Week::resolveWeekendDays($weekendDays), true);
+    }
+
+    public function startOfMonth(): self
+    {
+        return new self($this->year, $this->month, 1);
+    }
+
+    public function endOfMonth(): self
+    {
+        return new self($this->year, $this->month, $this->daysInMonth());
+    }
+
+    public function startOfYear(): self
+    {
+        return new self($this->year, 1, 1);
+    }
+
+    public function endOfYear(): self
+    {
+        return new self($this->year, 12, 31);
     }
 
     public function toDateTimeImmutable(?string $timezone = null): DateTimeImmutable
